@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketing Agent AI — Campaign Intelligence Studio</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f172a;
+      --panel-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0b132b, #111c36);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      border-color: transparent;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge.fail { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    .badge.info { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px 48px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.48rem; font-weight: 700; margin-top: 5px; }
+    .kpi .sub { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+    .hidden { display: none !important; }
+
+    /* AI Chat Studio */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .ai-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.45);
+    }
+    .card-body { padding: 16px; }
+    label.field-label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .prompt-pill {
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chat-log {
+      height: 540px;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      max-width: 90%;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+    .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; }
+    .msg.agent { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); }
+    .msg .meta { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+
+    /* Explorer */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+    }
+    .controls input { flex: 1 1 260px; width: auto; }
+    .controls select { width: auto; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+    .table-wrap { max-height: 660px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; }
+    tr.row-item { cursor: pointer; }
+    tr.row-item:hover { background: rgba(56, 189, 248, 0.08); }
+    tr.row-item.active { background: rgba(56, 189, 248, 0.16); }
+    .detail-body { padding: 16px; max-height: 660px; overflow-y: auto; }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+    .box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .media-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.8rem;
+    }
+    .media-card img, .media-card video {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #000;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Marketing Agent AI <span id="header-badge" class="badge">Loading...</span></h1>
+      <p>Autonomous Budget Allocation, Creative Inspection & A/B Experimentation Platform</p>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabAiBtn" onclick="switchTab('ai')">Marketing Agent AI</button>
+      <button class="tab-btn" id="tabExpBtn" onclick="switchTab('explorer')">500 Campaign Plans</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid" id="kpis"></div>
+
+    <!-- TAB 1: MARKETING AGENT AI -->
+    <div id="aiTab">
+      <div class="ai-grid">
+        <div class="card">
+          <div class="card-header"><span>Agent Context & Controls</span></div>
+          <div class="card-body">
+            <label class="field-label">Campaign (optional)</label>
+            <select id="aiCampaign"><option value="">All Campaigns (Portfolio Overview)</option></select>
+
+            <label class="field-label">Specific Case ID (optional)</label>
+            <select id="aiCase"><option value="">None — General Campaign Q&amp;A</option></select>
+
+            <label class="field-label">Mode</label>
+            <select id="aiMode">
+              <option value="chat">Ask Marketing Agent AI (Fast Grounded Q&amp;A)</option>
+              <option value="live">Run Full Live Agent Pipeline on Selected Case</option>
+            </select>
+
+            <label class="field-label">Your Question or Scenario</label>
+            <textarea id="aiMessage" placeholder="Ask which ads to fund, why an ad failed its limit, what A/B test to run next, or test a custom prompt..."></textarea>
+
+            <button class="btn-primary" id="askBtn" onclick="askAgent()">Ask Marketing Agent AI</button>
+
+            <div class="pill-row">
+              <button class="prompt-pill" onclick="quickPrompt('Which campaigns had the highest budget efficiency and why were some budgets held unallocated?')">Top efficiency summary</button>
+              <button class="prompt-pill" onclick="quickPrompt('Explain the budget allocation, secondary limit check, and creative recommendation for this case.')">Explain selected case</button>
+              <button class="prompt-pill" onclick="quickPrompt('What A/B test should we run next for this campaign and how should we judge it?')">Propose next A/B test</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span>Marketing Agent AI Console</span>
+            <span class="muted">Powered by Gemini + SQLite &amp; Multimodal Tools</span>
+          </div>
+          <div class="chat-log" id="chatLog">
+            <div class="msg agent">Hello! I am <strong>Marketing Agent AI</strong>. Select a campaign or case on the left (or ask about the full 30-campaign portfolio) to analyze performance metrics, check secondary limits, inspect creatives, or run the live allocation solver.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 500 CAMPAIGN PLANS EXPLORER -->
+    <div id="explorerTab" class="hidden">
+      <div class="controls">
+        <input id="search" type="text" placeholder="Search by case_id, campaign, rationale, or question..." />
+        <select id="campaignFilter"><option value="">All 30 Campaigns</option></select>
+        <select id="objectiveFilter">
+          <option value="">All Objectives</option>
+          <option value="cost_per_outcome">cost_per_outcome</option>
+          <option value="max_confirmed_outcomes">max_confirmed_outcomes</option>
+          <option value="net_value">net_value</option>
+        </select>
+        <select id="extraFilter">
+          <option value="">All Cases</option>
+          <option value="has_comp">Has A/B Comparison</option>
+          <option value="has_crec">Has Creative Recommendation</option>
+          <option value="unallocated_all">Fully Unallocated ($0 spent)</option>
+        </select>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <div class="card-header">
+            <span>Scored Campaign Plans</span>
+            <span id="rowCount" class="muted">0 rows</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Campaign</th>
+                  <th>Objective</th>
+                  <th>Allocated / Budget</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="caseTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span id="detailTitle">Select a case</span>
+            <span id="detailCutoff" class="muted"></span>
+          </div>
+          <div class="detail-body" id="detailBody">
+            <p class="muted">Click any row on the left to inspect its budget allocations, metrics, creative assets, A/B comparisons, citations, and rationale.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let DATA = null;
+    let filtered = [];
+    let selectedId = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function switchTab(tab) {
+      const isAi = tab === 'ai';
+      document.getElementById('aiTab').classList.toggle('hidden', !isAi);
+      document.getElementById('explorerTab').classList.toggle('hidden', isAi);
+      document.getElementById('tabAiBtn').classList.toggle('active', isAi);
+      document.getElementById('tabExpBtn').classList.toggle('active', !isAi);
+    }
+
+    function quickPrompt(text) {
+      document.getElementById('aiMessage').value = text;
+      askAgent();
+    }
+
+    function appendMsg(role, htmlText, meta = '') {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = htmlText + (meta ? `<div class="meta">${esc(meta)}</div>` : '');
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function askAgent() {
+      const btn = document.getElementById('askBtn');
+      const message = document.getElementById('aiMessage').value.trim();
+      const campaign_id = document.getElementById('aiCampaign').value;
+      const case_id = document.getElementById('aiCase').value;
+      const run_live = document.getElementById('aiMode').value === 'live';
+
+      if (!message && !case_id) return;
+      appendMsg('user', esc(message || `Analyze ${case_id}`));
+      btn.disabled = true;
+      btn.textContent = run_live ? 'Running Live Agent...' : 'Thinking...';
+
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ message, campaign_id, case_id, run_live }),
+        });
+        const data = await res.json();
+        if (data.error) {
+          appendMsg('agent', `<span class="badge fail">Error</span> ${esc(data.error)}`);
+        } else {
+          let html = esc(data.answer || '');
+          if (data.plan) {
+            html += `\n\n<strong>Allocations:</strong> ${esc(JSON.stringify(data.plan.allocations))} (Unallocated: $${data.plan.unallocated_budget_usd})`;
+            if (data.plan.comparisons?.length) {
+              html += `\n<strong>Comparisons:</strong> ${esc(JSON.stringify(data.plan.comparisons))}`;
+            }
+          }
+          const tok = data.usage?.total_tokens ? `Mode: ${data.mode} · ${data.usage.total_tokens} tokens` : `Mode: ${data.mode}`;
+          appendMsg('agent', html, tok);
+        }
+      } catch (e) {
+        appendMsg('agent', `<span class="badge fail">Network Error</span> ${esc(e.message)}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask Marketing Agent AI';
+      }
+    }
+
+    async function init() {
+      const res = await fetch('/api/data');
+      DATA = await res.json();
+      const s = DATA.summary;
+      const u = DATA.usage || {};
+
+      document.getElementById('header-badge').textContent = `${s.pass_count}/${s.total_cases} Evaluator PASS`;
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi">
+          <div class="label">Scored Requests</div>
+          <div class="val">${s.pass_count} / ${s.total_cases}</div>
+          <div class="sub">100% schema &amp; cutoff compliant</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Total Budget Managed</div>
+          <div class="val">$${s.total_budget_usd.toLocaleString()}</div>
+          <div class="sub">$${s.total_allocated_usd.toLocaleString()} allocated · $${s.total_unallocated_usd.toLocaleString()} held</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Client Campaigns</div>
+          <div class="val">${s.total_campaigns}</div>
+          <div class="sub">Multimodal creative &amp; A/B coverage</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Gemini Model</div>
+          <div class="val">${esc(u.models?.[0]?.model || 'gemini-3.5-flash-lite')}</div>
+          <div class="sub">${(u.total_tokens || 0).toLocaleString()} batch tokens · est. $${(u.estimated_total_cost_usd || 0).toFixed(4)}</div>
+        </div>
+      `;
+
+      const campSel = document.getElementById('campaignFilter');
+      const aiCamp = document.getElementById('aiCampaign');
+      DATA.campaigns.sort((a,b) => a.campaign_id.localeCompare(b.campaign_id)).forEach(c => {
+        const label = `${c.campaign_id} — ${c.title}`;
+        campSel.add(new Option(label, c.campaign_id));
+        aiCamp.add(new Option(label, c.campaign_id));
+      });
+
+      const aiCase = document.getElementById('aiCase');
+      DATA.cases.forEach(c => {
+        aiCase.add(new Option(`${c.case_id} (${c.campaign_id} · $${c.budget_usd})`, c.case_id));
+      });
+
+      ['search', 'campaignFilter', 'objectiveFilter', 'extraFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', applyFilters);
+        document.getElementById(id).addEventListener('change', applyFilters);
+      });
+
+      applyFilters();
+      if (filtered.length) selectCase(filtered[0].case_id);
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const camp = document.getElementById('campaignFilter').value;
+      const obj = document.getElementById('objectiveFilter').value;
+      const ext = document.getElementById('extraFilter').value;
+
+      filtered = DATA.cases.filter(c => {
+        if (camp && c.campaign_id !== camp) return false;
+        if (obj && c.objective !== obj) return false;
+        if (ext === 'has_comp' && !c.comparisons.length) return false;
+        if (ext === 'has_crec' && !c.creative_recommendations.length) return false;
+        if (ext === 'unallocated_all' && c.allocated_usd > 0) return false;
+        if (q) {
+          const hay = `${c.case_id} ${c.campaign_id} ${c.campaign_title} ${c.question} ${c.rationale}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      document.getElementById('rowCount').textContent = `${filtered.length} rows`;
+      const tbody = document.getElementById('caseTable');
+      tbody.innerHTML = filtered.slice(0, 500).map(c => `
+        <tr class="row-item ${c.case_id === selectedId ? 'active' : ''}" onclick="selectCase('${esc(c.case_id)}')">
+          <td><strong>${esc(c.case_id)}</strong></td>
+          <td>${esc(c.campaign_title.split('·')[0])}</td>
+          <td><span class="badge info">${esc(c.objective)}</span></td>
+          <td>$${c.allocated_usd} / $${c.budget_usd}</td>
+          <td><span class="badge ${c.verdict === 'PASS' ? '' : 'fail'}">${esc(c.verdict)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function selectCase(cid) {
+      selectedId = cid;
+      renderTable();
+      const c = DATA.cases.find(x => x.case_id === cid);
+      if (!c) return;
+      document.getElementById('detailTitle').textContent = `${c.case_id} · ${c.campaign_title}`;
+      document.getElementById('detailCutoff').textContent = `as_of ${c.as_of}`;
+
+      const allocHtml = c.allocations.length
+        ? c.allocations.map(a => `<div class="box"><strong>${esc(a.ad_variant_id)}</strong> in <code>${esc(a.scope.scope_id)}</code> → <strong>$${a.allocation_usd}</strong></div>`).join('')
+        : `<div class="box muted">No allocations ($${c.unallocated_budget_usd} unallocated).</div>`;
+
+      const dmHtml = c.decision_metrics.map(m => {
+        const passCls = m.secondary.meets_limit === true ? '' : (m.secondary.meets_limit === false ? 'fail' : 'info');
+        return `<div class="box">
+          <div><strong>${esc(m.ad_variant_id)}</strong> @ <code>${esc(m.scope.scope_id)}</code> · Spend: $${m.spend_usd ?? '-'} · Outcomes: ${m.qualifying_outcomes ?? 'pending'}</div>
+          <div class="muted">${esc(m.primary.name)}: <strong>${m.primary.value ?? 'null'}</strong> (${esc(m.primary.status)}) | ${esc(m.secondary.name)}: <strong>${m.secondary.value ?? 'null'}%</strong> (${esc(m.secondary.operator)} ${m.secondary.limit}%) <span class="badge ${passCls}">${m.secondary.meets_limit === null ? 'pending' : (m.secondary.meets_limit ? 'PASS' : 'FAIL')}</span></div>
+        </div>`;
+      }).join('');
+
+      const compHtml = c.comparisons.length
+        ? c.comparisons.map(cp => `<div class="box">
+            <div><span class="badge info">${esc(cp.status)}</span> ${cp.comparison_id ? `<code>${esc(cp.comparison_id)}</code>` : ''}</div>
+            <div><strong>Arms:</strong> ${esc((cp.arms||[]).join(' vs '))}</div>
+            <div><strong>Varied:</strong> ${esc((cp.varied||[]).join(', '))}</div>
+            <div><strong>${cp.status === 'analyzed' ? 'Finding' : 'Decision Rule'}:</strong> ${esc(cp.finding || cp.decision_rule || '')}</div>
+            ${cp.estimated_cost_usd !== undefined ? `<div class="muted">Test Cost: $${cp.estimated_cost_usd} | Available: $${cp.available_for_test_usd} | Fits Budget: ${cp.fits_budget}${cp.fits_deadline !== undefined ? ` | Fits Deadline: ${cp.fits_deadline}` : ''}</div>` : ''}
+          </div>`).join('')
+        : `<div class="box muted">None</div>`;
+
+      const crecHtml = c.creative_recommendations.length
+        ? c.creative_recommendations.map(cr => `<div class="box">
+            <div><strong>${esc(cr.ad_variant_id || 'New creative')}</strong> · ${esc(cr.element)} ${cr.reference ? `<code>${esc(cr.reference)}</code>` : ''}</div>
+            <div>${esc(cr.proposed_change)}</div>
+          </div>`).join('')
+        : `<div class="box muted">None</div>`;
+
+      const adIds = [...new Set([
+        ...c.allocations.map(a => a.ad_variant_id),
+        ...c.decision_metrics.map(d => d.ad_variant_id)
+      ])];
+      const mediaHtml = adIds.map(aid => {
+        const ad = DATA.ads[aid];
+        if (!ad) return '';
+        const mp = (ad.media_path || '').replace(/^media\//, '');
+        const isVid = mp.endsWith('.mp4');
+        const mediaTag = mp
+          ? (isVid ? `<video src="/media/${esc(mp)}" controls muted></video>` : `<img src="/media/${esc(mp)}" alt="${esc(aid)}" />`)
+          : '';
+        return `<div class="media-card">
+          ${mediaTag}
+          <div><strong>${esc(aid)}</strong> (${esc(ad.brand)})</div>
+          <div class="muted">${esc(ad.ad_copy || '')}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('detailBody').innerHTML = `
+        <div class="section-title">Client Question</div>
+        <div class="box">${esc(c.question)}</div>
+        <div class="section-title">Rationale</div>
+        <div class="box">${esc(c.rationale)}</div>
+        <div class="section-title">Allocations ($${c.allocated_usd} allocated · $${c.unallocated_budget_usd} unallocated)</div>
+        ${allocHtml}
+        <div class="section-title">Decision Metrics</div>
+        ${dmHtml || '<div class="box muted">None</div>'}
+        <div class="section-title">Comparisons &amp; Proposed Tests</div>
+        ${compHtml}
+        <div class="section-title">Creative Recommendations</div>
+        ${crecHtml}
+        <div class="section-title">Creative Assets</div>
+        <div class="media-grid">${mediaHtml || '<div class="box muted">No media</div>'}</div>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>

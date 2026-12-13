@@ -1,0 +1,24 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local environment files (keep .env.example)
+.env
+.env.local
+Key.env
+key.env
+
+# Local multimodal inspection cache & temporary sample traces
+code/.cache/
+code/traces/sample_*
+
+# Generated HackerRank submission artifacts & logs (per AGENTS.md / SUBMISSION.md)
+log.txt
+agent-trace/
+agent-trace.zip
+chat_transcript.zip
+code.zip
+output.csv
+submission-stage*/

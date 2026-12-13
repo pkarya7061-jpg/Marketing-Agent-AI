@@ -1,0 +1,30 @@
+{
+  "num_requests": 500,
+  "total_calls": 153,
+  "total_input_tokens": 2270526,
+  "total_output_tokens": 424136,
+  "total_tokens": 2694662,
+  "avg_tokens_per_request": 5389.32,
+  "avg_input_tokens_per_request": 4541.05,
+  "avg_output_tokens_per_request": 848.27,
+  "input_cost_per_1m_usd": 0.075,
+  "output_cost_per_1m_usd": 0.3,
+  "estimated_total_cost_usd": 0.29753,
+  "estimated_cost_per_request_usd": 0.000595,
+  "models": [
+    {
+      "provider": "Google Gemini",
+      "model": "gemini-3.5-flash-lite",
+      "calls": 153,
+      "input_tokens": 2270526,
+      "output_tokens": 424136,
+      "total_tokens": 2694662,
+      "purposes": {
+        "case_reasoning_batch": 110,
+        "trafficking_check": 32,
+        "case_reasoning": 11
+      },
+      "estimated_cost_usd": 0.29753
+    }
+  ]
+}

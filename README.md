@@ -39,6 +39,29 @@ The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the req
 
 ---
 
+## Solution Setup, Configuration & Evaluation
+
+See [`code/README.md`](./code/README.md) for the full architecture details. Quick reproduction steps from the repository root:
+
+1. **Requirements**: Python 3.10+ (standard library only; no external `pip install` required; see [`code/requirements.txt`](./code/requirements.txt)).
+2. **Configure API Key**: Copy [`code/.env.example`](./code/.env.example) to `.env` at the repository root (or export `GEMINI_API_KEY` and optional `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_RPM=13` in your environment). Never commit `.env` or include it in `code.zip`.
+3. **Run Unit Tests & Sample Verification (37 sample cases)**:
+   ```bash
+   python code/test_agent_core.py -v
+   python code/run_sample_check.py
+   ```
+4. **Generate `output.csv` (500 scored requests)**:
+   ```bash
+   python code/main.py
+   ```
+5. **Run Evaluator & Generate Reports**:
+   ```bash
+   python code/evaluation/main.py
+   ```
+   This produces `code/evaluation/evaluation.md` (one verdict per scored `case_id`) and `code/evaluation/usage_report.md` (token & cost summary).
+
+---
+
 ## Dataset
 
 The supplied performance figures are synthetic. Each request is a separate client decision from the campaign archive. Use `case_id` to find the evidence for that request and `campaign_id` to find the shared brief.
